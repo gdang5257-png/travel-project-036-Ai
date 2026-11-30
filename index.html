@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="th">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>หน้าแรก | เที่ยวบ้านเรา</title>
+        <!-- Bootstrap 5 CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="style.css">
+        <style>
+            main {
+                width: min(95%, 72rem);
+            }
+            .search-section {
+                background: #E0FFFF;
+                border: 1px solid #d1e2d7;
+                border-radius: 0.75rem;
+            }
+            .result-card {
+                background: #ffffff;
+                border: 1px solid #d1e2d7;
+                border-radius: 0.5rem;
+            }
+            .recommend-box {
+                background: #FFF8DC;
+                border: 1px solid #e6dbb9;
+                border-radius: 0.5rem;
+            }
+            .map-frame-box {
+                background: #ffffff;
+                border: 1px solid #d1e2d7;
+                border-radius: 0.5rem;
+                padding: 0.5rem;
+            }
+            .google-map-frame {
+                width: 100%;
+                height: 480px;
+                border: 0;
+                border-radius: 0.4rem;
+                display: block;
+            }
+            .modal-map-frame {
+                width: 100%;
+                height: 75vh;
+                border: 0;
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <p class="site-name">เที่ยวบ้านเรา</p>
+            <nav aria-label="เมนูหลัก">
+                <ul>
+                    <li><a href="index.html" aria-current="page">หน้าแรก</a></li>
+                    <li><a href="places.html">ที่เที่ยว</a></li>
+                    <li><a href="food.html">อาหาร</a></li>
+                    <li><a href="plan.html">วางแผนเที่ยว</a></li>
+                    <li><a href="travel.html">ข้อมูลการเดินทาง</a></li>
+                    <li><a href="login.html">เข้าสู่ระบบ</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <h1>เที่ยวบ้านเราในหนึ่งวัน</h1>
+            <p>ชวนเดินตลาด ชิมอาหารพื้นถิ่น และพักชมวิวในชุมชน</p>
+
+            <img class="hero-img" src="images/pic1.png" alt="เที่ยวบ้านเราในหนึ่งวัน จังหวัดประจวบคีรีขันธ์">
+
+            <!-- ส่วนค้นหาและเลือกพื้นที่ในจังหวัดประจวบคีรีขันธ์ด้วย Bootstrap + Google Maps -->
+            <section class="search-section p-3 p-md-4 my-4 shadow-sm" aria-label="ค้นหาตำแหน่งสถานที่">
+                <h2 class="h4 mb-2">เลือกพื้นที่ท่องเที่ยวในจังหวัดประจวบคีรีขันธ์</h2>
+                <p class="text-muted mb-3">เลือกตามลำดับ <strong>จังหวัดประจวบคีรีขันธ์ → อำเภอ (ครบ 8 อำเภอ) → ตำบล (ครบทุกตำบล) → สถานที่เที่ยว</strong> หรือคลิกจุดเที่ยวแนะนำของอำเภอ</p>
+
+                <!-- ตัวเลือกแบบขั้นบันได -->
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="provinceSelect" class="form-label fw-bold mb-1">1. จังหวัด</label>
+                        <select id="provinceSelect" class="form-select" disabled>
+                            <option value="ประจวบคีรีขันธ์" selected>ประจวบคีรีขันธ์</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="districtSelect" class="form-label fw-bold mb-1">2. อำเภอ</label>
+                        <select id="districtSelect" class="form-select">
+                            <option value="">-- เลือกอำเภอ --</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="subdistrictSelect" class="form-label fw-bold mb-1">3. ตำบล</label>
+                        <select id="subdistrictSelect" class="form-select" disabled>
+                            <option value="">-- เลือกตำบล --</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="placeSelect" class="form-label fw-bold mb-1">4. สถานที่เที่ยว</label>
+                        <select id="placeSelect" class="form-select" disabled>
+                            <option value="">-- เลือกสถานที่เที่ยว --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- กล่องแสดงจุดเที่ยวแนะนำประจำอำเภอที่เลือก -->
+                <div id="districtRecommendBox" class="recommend-box p-3 mb-3 d-none">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-2">
+                        <h3 id="recommendTitle" class="h6 fw-bold mb-1 mb-md-0">จุดเที่ยวแนะนำในอำเภอ</h3>
+                        <span class="text-muted small">คลิกชื่อสถานที่เพื่อดูตำแหน่งบนแผนที่</span>
+                    </div>
+                    <div id="recommendButtons" class="d-flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- ช่องพิมพ์ค้นหาอิสระ -->
+                <form id="locationSearchForm" class="row g-2 align-items-center" role="search">
+                    <div class="col-12 col-sm-9">
+                        <label for="locationInput" class="visually-hidden">พิมพ์ชื่อสถานที่ที่ต้องการค้นหา</label>
+                        <input
+                            type="search"
+                            id="locationInput"
+                            class="form-control"
+                            placeholder="หรือพิมพ์ค้นหาสถานที่ เช่น เขาช่องกระจก, ศาลหลักเมือง, อ่าวมะนาว, สะพานสราญวิถี..."
+                            autocomplete="off"
+                        >
+                    </div>
+                    <div class="col-12 col-sm-3 d-grid">
+                        <button type="submit" class="btn btn-primary">ค้นหาแมพ</button>
+                    </div>
+                </form>
+
+                <!-- แสดงผลลัพธ์: ซ้ายใส่ข้อมูล / ขวาแสดง Google Maps ขนาดใหญ่ -->
+                <div id="searchResults" class="mt-3"></div>
+            </section>
+
+            <section class="card">
+                <h2>เริ่มจากจุดที่คุณสนใจ</h2>
+                <p>เลือกสถานที่ที่อยากไป แล้วจัดเส้นทางให้เหมาะกับเวลาของคุณ</p>
+                <a class="button" href="places.html">ดูแหล่งท่องเที่ยว</a>
+            </section>
+        </main>
+
+        <!-- Modal สำหรับขยายแผนที่ใหญ่เต็มจอ -->
+        <div class="modal fade" id="fullMapModal" tabindex="-1" aria-labelledby="fullMapModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title h5" id="fullMapModalLabel">แผนที่แบบขยายเต็มจอ</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <iframe
+                            id="modalMapFrame"
+                            class="modal-map-frame"
+                            title="แผนที่ขยายเต็มจอ"
+                            src=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>นาย อธิวัฒน์ เรียบร้อย 67219100036 ใบงานฝึกปฏิบัติวิชาการสร้างเว็บไซต์ทางธุรกิจ</p>
+        </footer>
+
+        <!-- Bootstrap 5 JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            const PROVINCE_NAME = "ประจวบคีรีขันธ์";
+
+            // ครบทั้ง 8 อำเภอ และครบทุก 48 ตำบล ของจังหวัดประจวบคีรีขันธ์
+            const prachuapTree = {
+                "เมืองประจวบคีรีขันธ์": {
+                    "ประจวบคีรีขันธ์": [
+                        { name: "เขาช่องกระจก", hours: "เปิดทุกวัน 05.00 - 20.00 น.", highlight: "จุดชมวิว 360 องศา มองเห็นอ่าวประจวบ อ่าวมะนาว และอ่าวน้อย", mapQuery: "เขาช่องกระจก ประจวบคีรีขันธ์" },
+                        { name: "ศาลหลักเมืองประจวบคีรีขันธ์", hours: "เปิดทุกวัน 08.00 - 19.00 น.", highlight: "อาคารทรงจตุรมุขยอดปรางค์ 9 ชั้น และองค์หลักเมืองนาม จตุโชค", mapQuery: "ศาลหลักเมืองประจวบคีรีขันธ์" },
+                        { name: "สะพานสราญวิถี", hours: "เปิดทุกวัน", highlight: "แลนด์มาร์กริมทะเล เดินเล่นรับลมและชมวิวเขาช่องกระจก", mapQuery: "สะพานสราญวิถี ประจวบคีรีขันธ์" }
+                    ],
+                    "เกาะหลัก": [
+                        { name: "อ่าวมะนาว", hours: "เปิดทุกวัน", highlight: "ชายหาดบรรยากาศเงียบสงบ น้ำทะเลใส อยู่ในพื้นที่กองบิน 5", mapQuery: "อ่าวมะนาว กองบิน 5 ประจวบคีรีขันธ์" },
+                        { name: "เขาล้อมหมวก", hours: "เปิดตามช่วงเวลาที่อนุญาต", highlight: "จุดชมวิวทิวทัศน์ชายฝั่งและอ่าวมะนาวในเขตพื้นที่กองบิน 5", mapQuery: "เขาล้อมหมวก กองบิน 5 ประจวบคีรีขันธ์" }
+                    ],
+                    "คลองวาฬ": [
+                        { name: "อุทยานวิทยาศาสตร์พระจอมเกล้า ณ หว้ากอ", hours: "เปิดทุกวัน 09.00 - 16.00 น.", highlight: "พิพิธภัณฑ์สัตว์น้ำและแหล่งเรียนรู้ด้านดาราศาสตร์ริมทะเล", mapQuery: "อุทยานวิทยาศาสตร์พระจอมเกล้า ณ หว้ากอ ประจวบคีรีขันธ์" },
+                        { name: "หาดคลองวาฬ", hours: "เปิดทุกวัน", highlight: "หมู่บ้านชาวประมงและจุดชมวิวชายหาดบรรยากาศอบอุ่น", mapQuery: "หาดคลองวาฬ ประจวบคีรีขันธ์" }
+                    ],
+                    "ห้วยทราย": [
+                        { name: "ด่านสิงขร", hours: "เปิดทุกวัน", highlight: "ตลาดการค้าชายแดนไทย-เมียนมา สินค้าพื้นเมือง กล้วยไม้ และเฟอร์นิเจอร์ไม้", mapQuery: "ด่านสิงขร ประจวบคีรีขันธ์" }
+                    ],
+                    "อ่าวน้อย": [
+                        { name: "อ่าวน้อย", hours: "เปิดทุกวัน", highlight: "อ่าวบรรยากาศเงียบสงบ วิวทิวเขาและทะเลสวยงาม", mapQuery: "อ่าวน้อย ประจวบคีรีขันธ์" },
+                        { name: "วัดอ่าวน้อย", hours: "เปิดทุกวัน", highlight: "วัดริมทะเลที่มีพระมหาเจดีย์และโบสถ์ไม้สักทองงดงาม", mapQuery: "วัดอ่าวน้อย ประจวบคีรีขันธ์" }
+                    ],
+                    "บ่อนอก": [
+                        { name: "ชายหาดบ่อนอก", hours: "เปิดทุกวัน", highlight: "ชายหาดธรรมชาติบรรยากาศวิถีประมงพื้นบ้าน", mapQuery: "หาดบ่อนอก ประจวบคีรีขันธ์" }
+                    ]
+                },
+                "กุยบุรี": {
+                    "กุยบุรี": [
+                        { name: "ชายหาดกุยบุรี", hours: "เปิดทุกวัน", highlight: "ชายหาดเงียบสงบ บรรยากาศเรียบง่าย เหมาะกับการพักผ่อน", mapQuery: "ชายหาดกุยบุรี ประจวบคีรีขันธ์" }
+                    ],
+                    "กุยเหนือ": [
+                        { name: "วัดกุยบุรี", hours: "เปิดทุกวัน", highlight: "วัดเก่าแก่คู่ชุมชนกุยบุรี", mapQuery: "วัดกุยบุรี ประจวบคีรีขันธ์" }
+                    ],
+                    "เขาแดง": [
+                        { name: "จุดชมวิวเขาแดง", hours: "เปิดทุกวัน 05.30 - 16.30 น.", highlight: "จุดชมพระอาทิตย์ขึ้นและทิวเขาหินปูนของอุทยานแห่งชาติเขาสามร้อยยอด", mapQuery: "จุดชมวิวเขาแดง สามร้อยยอด" },
+                        { name: "ถ้ำพระยานคร", hours: "เปิดทุกวัน 08.00 - 15.30 น.", highlight: "พระที่นั่งคูหาคฤหาสน์ภายในถ้ำที่มีแสงแดดส่องลงมาอย่างงดงาม", mapQuery: "ถ้ำพระยานคร สามร้อยยอด" }
+                    ],
+                    "ดอนยายหนู": [
+                        { name: "หาดสามพระยา", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "ชายหาดร่มรื่นด้วยแนวทิวสนในเขตอุทยานแห่งชาติเขาสามร้อยยอด", mapQuery: "หาดสามพระยา ดอนยายหนู กุยบุรี" }
+                    ],
+                    "สามกระทาย": [
+                        { name: "อ่างเก็บน้ำคลองบึง", hours: "เปิดทุกวัน", highlight: "จุดชมวิวทิวเขาและผืนน้ำบรรยากาศร่มรื่นในอำเภอกุยบุรี", mapQuery: "อ่างเก็บน้ำคลองบึง กุยบุรี" }
+                    ],
+                    "หาดขาม": [
+                        { name: "อุทยานแห่งชาติกุยบุรี", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "แหล่งดูช้างป่าและกระทิงในธรรมชาติที่มีชื่อเสียงระดับประเทศ", mapQuery: "อุทยานแห่งชาติกุยบุรี" }
+                    ]
+                },
+                "ทับสะแก": {
+                    "ทับสะแก": [
+                        { name: "ชายหาดทับสะแก", hours: "เปิดทุกวัน", highlight: "ชายหาดบรรยากาศเงียบสงบและจุดชมวิวริมทะเลทับสะแก", mapQuery: "ชายหาดทับสะแก ประจวบคีรีขันธ์" }
+                    ],
+                    "อ่างทอง": [
+                        { name: "จุดชมวิวเขาถ้ำม้าร้อง", hours: "เปิดทุกวัน", highlight: "จุดชมวิวทิวทัศน์ท้องทะเลและผืนป่าในอำเภอทับสะแก", mapQuery: "เขาถ้ำม้าร้อง ทับสะแก" }
+                    ],
+                    "นาหูกวาง": [
+                        { name: "หาดนาหูกวาง", hours: "เปิดทุกวัน", highlight: "ชายหาดส่วนตัวบรรยากาศเงียบสงบและวิวทะเลสวยงาม", mapQuery: "หาดนาหูกวาง ทับสะแก" }
+                    ],
+                    "เขาล้าน": [
+                        { name: "อุทยานแห่งชาติหาดวนกร", hours: "เปิดทุกวัน 08.00 - 18.00 น.", highlight: "ชายหาดทิวสนยาวสวยงามและเส้นทางเดินศึกษาธรรมชาติ", mapQuery: "อุทยานแห่งชาติหาดวนกร ทับสะแก" },
+                        { name: "อุทยานแห่งชาติน้ำตกห้วยยาง", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "น้ำตกหลายชั้นท่ามกลางป่าดิบชื้นบรรยากาศเย็นสบาย", mapQuery: "อุทยานแห่งชาติน้ำตกห้วยยาง ทับสะแก" }
+                    ],
+                    "ห้วยยาง": [
+                        { name: "ชายหาดห้วยยาง", hours: "เปิดทุกวัน", highlight: "ชายหาดวิถีชุมชนประมงและจุดชมวิวทะเลห้วยยาง", mapQuery: "ชายหาดห้วยยาง ทับสะแก" }
+                    ],
+                    "แสงอรุณ": [
+                        { name: "ชายหาดแสงอรุณ", hours: "เปิดทุกวัน", highlight: "จุดชมพระอาทิตย์ขึ้นริมชายฝั่งทะเลทับสะแก", mapQuery: "ชายหาดแสงอรุณ ทับสะแก" }
+                    ]
+                },
+                "บางสะพาน": {
+                    "กำเนิดนพคุณ": [
+                        { name: "วัดเขาน้อย (กำเนิดนพคุณ)", hours: "เปิดทุกวัน", highlight: "จุดชมวิวเมืองบางสะพานและแหล่งเรียนรู้ประวัติศาสตร์ท้องถิ่น", mapQuery: "ตำบลกำเนิดนพคุณ อำเภอบางสะพาน ประจวบคีรีขันธ์" }
+                    ],
+                    "พงศ์ประศาสน์": [
+                        { name: "เกาะทะลุ บางสะพาน", hours: "เปิดตามรอบเรือและสภาพอากาศ", highlight: "จุดดำน้ำดูปะการังและหินทะลุอันโดดเด่นกลางทะเล", mapQuery: "เกาะทะลุ บางสะพาน" }
+                    ],
+                    "ร่อนทอง": [
+                        { name: "แหล่งร่อนทองคลองทอง", hours: "เปิดทุกวัน", highlight: "วิถีชุมชนการร่อนทองบางสะพานอันเป็นเอกลักษณ์", mapQuery: "ร่อนทอง บางสะพาน" }
+                    ],
+                    "ธงชัย": [
+                        { name: "อ่าวบ้านกรูด", hours: "เปิดทุกวัน", highlight: "อ่าวทะเลกว้าง บรรยากาศสงบ และทิวทัศน์สวยงาม", mapQuery: "อ่าวบ้านกรูด บางสะพาน" },
+                        { name: "พระมหาธาตุเจดีย์ภักดีประกาศ", hours: "เปิดทุกวัน 06.00 - 18.00 น.", highlight: "เจดีย์สีขาวงดงามบนเนินเขาทางตอนใต้ของอ่าวบ้านกรูด", mapQuery: "พระมหาธาตุเจดีย์ภักดีประกาศ บางสะพาน" }
+                    ],
+                    "ชัยเกษม": [
+                        { name: "น้ำตกขาอ่อน", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "น้ำตกธรรมชาติร่มรื่นในผืนป่าเทือกเขาตะนาวศรี", mapQuery: "ตำบลชัยเกษม อำเภอบางสะพาน ประจวบคีรีขันธ์" }
+                    ],
+                    "ทองมงคล": [
+                        { name: "อ่างเก็บน้ำคลองลอย", hours: "เปิดทุกวัน", highlight: "จุดพักผ่อนชมวิวอ่างเก็บน้ำและทิวเขา", mapQuery: "อ่างเก็บน้ำคลองลอย บางสะพาน" }
+                    ],
+                    "แม่รำพึง": [
+                        { name: "หาดแม่รำพึง บางสะพาน", hours: "เปิดทุกวัน", highlight: "ชายหาดยาวบรรยากาศเงียบสงบ เหมาะสำหรับเดินเล่นพักผ่อน", mapQuery: "หาดแม่รำพึง บางสะพาน" },
+                        { name: "วัดทางสาย (เขาธงชัย)", hours: "เปิดทุกวัน 06.00 - 18.00 น.", highlight: "พระพุทธกิติสิริชัยบนยอดเขาธงชัย มองเห็นวิวทะเลและอ่าวบ้านกรูด", mapQuery: "วัดทางสาย เขาธงชัย บางสะพาน" }
+                    ]
+                },
+                "บางสะพานน้อย": {
+                    "ปากแพรก": [
+                        { name: "อ่าวบ่อทองหลาง", hours: "เปิดทุกวัน", highlight: "อ่าวรูปพระจันทร์เสี้ยวที่เงียบสงบและน้ำทะเลใส", mapQuery: "อ่าวบ่อทองหลาง บางสะพานน้อย" }
+                    ],
+                    "บางสะพาน": [
+                        { name: "หาดบางเบิด", hours: "เปิดทุกวัน", highlight: "ชายหาดและเนินทรายงามบรรยากาศเงียบสงบ", mapQuery: "หาดบางเบิด บางสะพานน้อย" }
+                    ],
+                    "ทรายทอง": [
+                        { name: "หาดทรายทอง บางสะพานน้อย", hours: "เปิดทุกวัน", highlight: "ชายหาดเงียบสงบ บรรยากาศเป็นธรรมชาติทางตอนใต้ของจังหวัด", mapQuery: "หาดทรายทอง บางสะพานน้อย" },
+                        { name: "ถ้ำเขาแม่งาม", hours: "เปิดทุกวัน", highlight: "จุดชมวิวและถ้ำธรรมชาติในเขตตำบลทรายทอง", mapQuery: "ตำบลทรายทอง อำเภอบางสะพานน้อย ประจวบคีรีขันธ์" }
+                    ],
+                    "ช้างแรก": [
+                        { name: "น้ำตกไทรคู่", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "น้ำตกธรรมชาติในพื้นที่ป่าสมบูรณ์ของอำเภอบางสะพานน้อย", mapQuery: "น้ำตกไทรคู่ บางสะพานน้อย" }
+                    ],
+                    "ไชยราช": [
+                        { name: "จุดชมวิวเขาไชยราช", hours: "เปิดทุกวัน", highlight: "ทิวทัศน์สวนเกษตรและภูเขาบรรยากาศร่มรื่น", mapQuery: "ตำบลไชยราช อำเภอบางสะพานน้อย ประจวบคีรีขันธ์" }
+                    ]
+                },
+                "ปราณบุรี": {
+                    "เขาน้อย": [
+                        { name: "วัดเขาน้อย (ปราณบุรี)", hours: "เปิดทุกวัน", highlight: "จุดชมวิวเมืองปราณบุรีและแม่น้ำปราณบุรีมุมสูง", mapQuery: "วัดเขาน้อย ปราณบุรี" }
+                    ],
+                    "ปากน้ำปราณ": [
+                        { name: "วนอุทยานปราณบุรี", hours: "เปิดทุกวัน 08.00 - 17.00 น.", highlight: "เส้นทางศึกษาธรรมชาติป่าชายเลนและสะพานไม้สีทอง", mapQuery: "วนอุทยานปราณบุรี" },
+                        { name: "หาดปากน้ำปราณ", hours: "เปิดทุกวัน", highlight: "ชายหาดเงียบสงบเหมาะแก่การพักผ่อนและชิมอาหารทะเล", mapQuery: "หาดปากน้ำปราณ ปราณบุรี" }
+                    ],
+                    "หนองตาแต้ม": [
+                        { name: "หน่วยพิทักษ์อุทยานแห่งชาติกุยบุรี (หนองตาแต้ม)", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "เส้นทางชมสัตว์ป่าและธรรมชาติผืนป่าตะวันตก", mapQuery: "หน่วยพิทักษ์อุทยานแห่งชาติกุยบุรี หนองตาแต้ม" }
+                    ],
+                    "วังก์พง": [
+                        { name: "เขื่อนปราณบุรี", hours: "เปิดทุกวัน 06.00 - 18.00 น.", highlight: "จุดชมวิวสันเขื่อนและทิวเขาบรรยากาศโปร่งสบาย", mapQuery: "เขื่อนปราณบุรี" }
+                    ],
+                    "หนองหอย": [
+                        { name: "ชุมชนเกษตรหนองหอย", hours: "เปิดทุกวัน", highlight: "แหล่งท่องเที่ยวเชิงเกษตรและไร่สับปะรดปราณบุรี", mapQuery: "ตำบลหนองหอย อำเภอปราณบุรี ประจวบคีรีขันธ์" }
+                    ],
+                    "เขาจ้าว": [
+                        { name: "อ่างเก็บน้ำเขาจ้าว", hours: "เปิดทุกวัน", highlight: "อ่างเก็บน้ำท่ามกลางหุบเขา บรรยากาศเงียบสงบเป็นธรรมชาติ", mapQuery: "อ่างเก็บน้ำเขาจ้าว ปราณบุรี" }
+                    ]
+                },
+                "หัวหิน": {
+                    "หัวหิน": [
+                        { name: "หาดหัวหิน", hours: "เปิดทุกวัน", highlight: "ชายหาดยอดนิยม บรรยากาศคลาสสิก เดินเล่นริมทะเล", mapQuery: "หาดหัวหิน ประจวบคีรีขันธ์" },
+                        { name: "สถานีรถไฟหัวหิน", hours: "เปิดทุกวัน", highlight: "สถาปัตยกรรมไม้ทรงไทยอันเป็นเอกลักษณ์ของหัวหิน", mapQuery: "สถานีรถไฟหัวหิน" },
+                        { name: "ตลาดโต้รุ่งหัวหิน", hours: "เปิดทุกวันช่วงเย็น - ค่ำ", highlight: "แหล่งรวมสตรีทฟู้ด อาหารทะเล และของฝากขึ้นชื่อ", mapQuery: "ตลาดโต้รุ่งหัวหิน" }
+                    ],
+                    "หนองแก": [
+                        { name: "เขาตะเกียบ", hours: "เปิดทุกวัน", highlight: "จุดชมวิวชายหาดหัวหินมุมสูงและวัดเขาตะเกียบ", mapQuery: "เขาตะเกียบ หัวหิน" },
+                        { name: "ซิเคด้า มาร์เก็ต (Cicada Market)", hours: "ศุกร์ - อาทิตย์ 16.00 - 23.00 น.", highlight: "ตลาดนัดงานศิลปะ แฮนด์เมด และอาหารท้องถิ่น", mapQuery: "Cicada Market หัวหิน" }
+                    ],
+                    "หินเหล็กไฟ": [
+                        { name: "จุดชมวิวหินเหล็กไฟ", hours: "เปิดทุกวัน 05.00 - 21.00 น.", highlight: "จุดชมวิวเมืองหัวหินและชายฝั่งทะเลมุมสูง", mapQuery: "จุดชมวิวหินเหล็กไฟ หัวหิน" }
+                    ],
+                    "หนองพลับ": [
+                        { name: "ไร่องุ่นมอนซูน แวลลีย์", hours: "เปิดทุกวัน 09.00 - 18.00 น.", highlight: "ไร่องุ่นท่ามกลางหุบเขาและจุดชมวิวธรรมชาติ", mapQuery: "ไร่องุ่นมอนซูน แวลลีย์ หัวหิน" }
+                    ],
+                    "ทับใต้": [
+                        { name: "ตลาดน้ำหัวหินสามพันนาม", hours: "เปิดทุกวัน", highlight: "ตลาดน้ำบรรยากาศย้อนยุคในเขตตำบลทับใต้", mapQuery: "ตำบลทับใต้ อำเภอหัวหิน ประจวบคีรีขันธ์" }
+                    ],
+                    "บึงนคร": [
+                        { name: "ชุมชนบึงนคร", hours: "เปิดทุกวัน", highlight: "แหล่งท่องเที่ยวธรรมชาติและวิถีเกษตรในหุบเขาหัวหิน", mapQuery: "ตำบลบึงนคร อำเภอหัวหิน ประจวบคีรีขันธ์" }
+                    ],
+                    "ห้วยสัตว์ใหญ่": [
+                        { name: "น้ำตกป่าละอู", hours: "เปิดทุกวัน 08.00 - 16.30 น.", highlight: "น้ำตกขนาดใหญ่ 15 ชั้น ในเขตอุทยานแห่งชาติแก่งกระจาน", mapQuery: "น้ำตกป่าละอู หัวหิน" }
+                    ]
+                },
+                "สามร้อยยอด": {
+                    "สามร้อยยอด": [
+                        { name: "ทุ่งสามร้อยยอด (บึงบัว)", hours: "เปิดทุกวัน 08.00 - 18.00 น.", highlight: "เส้นทางเดินไม้ศึกษาธรรมชาติกลางทุ่งบัวและวิวภูเขาหินปูน", mapQuery: "บึงบัว สามร้อยยอด" }
+                    ],
+                    "ศิลาลอย": [
+                        { name: "วัดศิลาลอย", hours: "เปิดทุกวัน", highlight: "วัดสำคัญประจำชุมชนในอำเภอสามร้อยยอด", mapQuery: "ตำบลศิลาลอย อำเภอสามร้อยยอด ประจวบคีรีขันธ์" }
+                    ],
+                    "ไร่เก่า": [
+                        { name: "ตลาดไร่เก่า", hours: "เปิดทุกวัน", highlight: "ย่านชุมชนและตลาดท้องถิ่นของอำเภอสามร้อยยอด", mapQuery: "ตำบลไร่เก่า อำเภอสามร้อยยอด ประจวบคีรีขันธ์" }
+                    ],
+                    "ศาลาลัย": [
+                        { name: "หาดสามร้อยยอด", hours: "เปิดทุกวัน", highlight: "ชายหาดบรรยากาศเงียบสงบ วิวทิวเขาสามร้อยยอด", mapQuery: "หาดสามร้อยยอด" }
+                    ],
+                    "ไร่ใหม่": [
+                        { name: "ชุมชนไร่ใหม่", hours: "เปิดทุกวัน", highlight: "จุดแวะพักและแหล่งผลิตสินค้าเกษตรของสามร้อยยอด", mapQuery: "ตำบลไร่ใหม่ อำเภอสามร้อยยอด ประจวบคีรีขันธ์" }
+                    ]
+                }
+            };
+
+            const districtSelect = document.getElementById("districtSelect");
+            const subdistrictSelect = document.getElementById("subdistrictSelect");
+            const placeSelect = document.getElementById("placeSelect");
+
+            const recommendBox = document.getElementById("districtRecommendBox");
+            const recommendTitle = document.getElementById("recommendTitle");
+            const recommendButtons = document.getElementById("recommendButtons");
+
+            const form = document.getElementById("locationSearchForm");
+            const input = document.getElementById("locationInput");
+            const resultsBox = document.getElementById("searchResults");
+            const modalMapFrame = document.getElementById("modalMapFrame");
+            const fullMapModalLabel = document.getElementById("fullMapModalLabel");
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function openFullMap(embedUrl, title) {
+                fullMapModalLabel.textContent = `แผนที่: ${title}`;
+                modalMapFrame.src = embedUrl;
+                const modal = new bootstrap.Modal(document.getElementById("fullMapModal"));
+                modal.show();
+            }
+
+            // แสดงรายการจุดเที่ยวแนะนำทั้งหมดในอำเภอที่เลือก
+            function renderDistrictRecommendations(district) {
+                if (!district || !prachuapTree[district]) {
+                    recommendBox.classList.add("d-none");
+                    recommendButtons.innerHTML = "";
+                    return;
+                }
+
+                recommendTitle.textContent = `จุดเที่ยวแนะนำในอำเภอ${district}`;
+                recommendButtons.innerHTML = "";
+
+                const subdistricts = prachuapTree[district];
+                Object.keys(subdistricts).forEach(subdistrict => {
+                    subdistricts[subdistrict].forEach((place, idx) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "btn btn-outline-primary btn-sm";
+                        btn.innerHTML = `${escapeHtml(place.name)} <span class="text-muted">(ต.${escapeHtml(subdistrict)})</span>`;
+                        btn.addEventListener("click", function () {
+                            // ซิงก์ค่า dropdown ให้ตรงกับจุดเที่ยวที่คลิก
+                            subdistrictSelect.value = subdistrict;
+                            subdistrictSelect.dispatchEvent(new Event("change"));
+                            placeSelect.value = String(idx);
+                            placeSelect.dispatchEvent(new Event("change"));
+                        });
+                        recommendButtons.appendChild(btn);
+                    });
+                });
+
+                recommendBox.classList.remove("d-none");
+            }
+
+            function renderResultCard(data) {
+                const encoded = encodeURIComponent(data.mapQuery);
+                const mapEmbedUrl = `https://maps.google.com/maps?q=${encoded}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+                const mapExternalUrl = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+
+                resultsBox.innerHTML = `
+                    <div class="result-card p-3">
+                        <div class="row g-3 align-items-center">
+                            <!-- ฝั่งซ้าย: ข้อมูลสถานที่ -->
+                            <div class="col-12 col-lg-4">
+                                <h3 class="h5 mb-2">${escapeHtml(data.name)}</h3>
+                                <p class="mb-2"><strong>ตำแหน่งที่ตั้ง:</strong> ${escapeHtml(data.location)}</p>
+                                <p class="mb-2"><strong>รายละเอียด:</strong> ${escapeHtml(data.highlight)}</p>
+                                <p class="mb-3 text-muted small"><strong>เวลาทำการ:</strong> ${escapeHtml(data.hours)}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" id="expandMapBtn" class="btn btn-primary btn-sm">ขยายแผนที่ใหญ่</button>
+                                    <a href="${mapExternalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">เปิดใน Google Maps</a>
+                                </div>
+                            </div>
+                            <!-- ฝั่งขวา: Google Maps ขยายใหญ่ -->
+                            <div class="col-12 col-lg-8">
+                                <div class="map-frame-box">
+                                    <iframe
+                                        class="google-map-frame"
+                                        title="แผนที่ ${escapeHtml(data.name)}"
+                                        src="${mapEmbedUrl}"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                    </iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById("expandMapBtn").addEventListener("click", function () {
+                    openFullMap(mapEmbedUrl, data.name);
+                });
+            }
+
+            function initDistricts() {
+                Object.keys(prachuapTree).forEach(district => {
+                    const opt = document.createElement("option");
+                    opt.value = district;
+                    opt.textContent = district;
+                    districtSelect.appendChild(opt);
+                });
+            }
+
+            districtSelect.addEventListener("change", function () {
+                const district = this.value;
+                subdistrictSelect.innerHTML = `<option value="">-- เลือกตำบล --</option>`;
+                placeSelect.innerHTML = `<option value="">-- เลือกสถานที่เที่ยว --</option>`;
+                placeSelect.disabled = true;
+
+                renderDistrictRecommendations(district);
+
+                if (!district) {
+                    subdistrictSelect.disabled = true;
+                    renderResultCard({
+                        name: `จังหวัด${PROVINCE_NAME}`,
+                        location: `จ.${PROVINCE_NAME}`,
+                        hours: "เลือกอำเภอและตำบลด้านบนเพื่อเจาะจงสถานที่เที่ยว",
+                        highlight: `แสดงภาพรวมแผนที่จังหวัด${PROVINCE_NAME}`,
+                        mapQuery: `จังหวัด${PROVINCE_NAME}`
+                    });
+                    return;
+                }
+
+                Object.keys(prachuapTree[district]).forEach(sub => {
+                    const opt = document.createElement("option");
+                    opt.value = sub;
+                    opt.textContent = sub;
+                    subdistrictSelect.appendChild(opt);
+                });
+                subdistrictSelect.disabled = false;
+
+                renderResultCard({
+                    name: `อำเภอ${district}`,
+                    location: `อ.${district} จ.${PROVINCE_NAME}`,
+                    hours: `มีทั้งหมด ${Object.keys(prachuapTree[district]).length} ตำบล`,
+                    highlight: `เลือกจุดเที่ยวแนะนำในกรอบสีเหลืองด้านบน หรือเลือกตำบลเพื่อดูพิกัด`,
+                    mapQuery: `อำเภอ${district} จังหวัด${PROVINCE_NAME}`
+                });
+            });
+
+            subdistrictSelect.addEventListener("change", function () {
+                const district = districtSelect.value;
+                const subdistrict = this.value;
+                placeSelect.innerHTML = `<option value="">-- เลือกสถานที่เที่ยว --</option>`;
+
+                if (!subdistrict) {
+                    placeSelect.disabled = true;
+                    return;
+                }
+
+                const places = prachuapTree[district][subdistrict];
+                places.forEach((place, index) => {
+                    const opt = document.createElement("option");
+                    opt.value = index;
+                    opt.textContent = place.name;
+                    placeSelect.appendChild(opt);
+                });
+                placeSelect.disabled = false;
+
+                renderResultCard({
+                    name: `ตำบล${subdistrict}`,
+                    location: `ต.${subdistrict} อ.${district} จ.${PROVINCE_NAME}`,
+                    hours: `มีสถานที่ท่องเที่ยวแนะนำ ${places.length} แห่งในรายการ`,
+                    highlight: `เลือกสถานที่เที่ยวในช่องถัดไปเพื่อปักหมุดพิกัด`,
+                    mapQuery: `ตำบล${subdistrict} อำเภอ${district} จังหวัด${PROVINCE_NAME}`
+                });
+            });
+
+            placeSelect.addEventListener("change", function () {
+                const district = districtSelect.value;
+                const subdistrict = subdistrictSelect.value;
+                const placeIndex = this.value;
+
+                if (placeIndex === "") return;
+
+                const selectedPlace = prachuapTree[district][subdistrict][placeIndex];
+                input.value = selectedPlace.name;
+
+                renderResultCard({
+                    name: selectedPlace.name,
+                    location: `ต.${subdistrict} อ.${district} จ.${PROVINCE_NAME}`,
+                    hours: selectedPlace.hours,
+                    highlight: selectedPlace.highlight,
+                    mapQuery: selectedPlace.mapQuery
+                });
+            });
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const trimmed = input.value.trim();
+                if (!trimmed) {
+                    resultsBox.innerHTML = `<div class="alert alert-info mb-0" role="alert">กรุณาเลือกอำเภอ ตำบล สถานที่เที่ยว หรือพิมพ์ชื่อสถานที่ที่ต้องการค้นหา</div>`;
+                    return;
+                }
+
+                const queryWithProvince = trimmed.includes(PROVINCE_NAME)
+                    ? trimmed
+                    : `${trimmed} ${PROVINCE_NAME}`;
+
+                renderResultCard({
+                    name: trimmed,
+                    location: `${trimmed} จ.${PROVINCE_NAME}`,
+                    hours: "ดูเวลาเปิด-ปิดได้จากหมุดบนแผนที่",
+                    highlight: `แสดงตำแหน่งในจังหวัด${PROVINCE_NAME}จาก Google Maps`,
+                    mapQuery: queryWithProvince
+                });
+            });
+
+            // ตั้งค่าเริ่มต้น: ประจวบคีรีขันธ์ -> เมืองประจวบคีรีขันธ์ -> ประจวบคีรีขันธ์ -> เขาช่องกระจก
+            initDistricts();
+            districtSelect.value = "เมืองประจวบคีรีขันธ์";
+            districtSelect.dispatchEvent(new Event("change"));
+            subdistrictSelect.value = "ประจวบคีรีขันธ์";
+            subdistrictSelect.dispatchEvent(new Event("change"));
+            placeSelect.value = "0";
+            placeSelect.dispatchEvent(new Event("change"));
+        </script>
+    </body>
+</html>
